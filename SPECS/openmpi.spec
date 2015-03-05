@@ -19,7 +19,7 @@
 
 Name:			openmpi%{?_cc_name_suffix}
 Version:		1.6.4
-Release:		3%{?dist}
+Release:		5%{?dist}
 Summary:		Open Message Passing Interface
 Group:			Development/Libraries
 License:		BSD, MIT and Romio
@@ -37,6 +37,10 @@ Source2:		macros.openmpi
 Patch0:			openmpi-removed.patch
 # Patch to use system ltdl for tests
 Patch1:                 openmpi-ltdl.patch
+# Learn configure about ppc64le
+Patch2:			openmpi-1.6.4-ppc64le.patch
+# Backport of gcc atomics needed for AArch64
+Patch3:			openmpi-1.6.4-aarch64.patch
 
 BuildRequires:		gcc-gfortran
 #sparc 64 doesn't have valgrind
@@ -50,6 +54,9 @@ BuildRequires:		python libtool-ltdl-devel
 BuildRequires:		libesmtp-devel
 %ifarch x86_64
 BuildRequires:         infinipath-psm-devel
+%endif
+%ifarch ppc64le
+BuildRequires:		automake
 %endif
 
 Obsoletes:             openmpi-libs
@@ -108,7 +115,7 @@ Contains development headers and libraries for openmpi
 %ifarch ia64
 %global mode 64
 %endif
-%ifarch x86_64 ppc64 sparc64
+%ifarch x86_64 %{power64} sparc64
 %global mode 64
 %global modeflag -m64
 %endif
@@ -121,10 +128,25 @@ Contains development headers and libraries for openmpi
 %setup -q -n openmpi-%{version}
 %patch0 -p1 -b .removed
 %patch1 -p1 -b .ltdl
+%ifarch ppc64le
+%patch2 -p1 -b .ppc64le
+%endif
+%ifarch aarch64
+%patch3 -p1 -b .aarch64
+%endif
 # Make sure we don't use the local libltdl library
 rm -r opal/libltdl
 
 %build
+%ifarch ppc64le
+# learn autotools about new arch
+cp -p %{_datadir}/automake-*/config.{guess,sub} ./config/
+cp -p %{_datadir}/automake-*/config.{guess,sub} ./ompi/mca/io/romio/romio/confdb/
+cp -p %{_datadir}/automake-*/config.{guess,sub} ./ompi/contrib/vt/vt/config/
+cp -p %{_datadir}/automake-*/config.{guess,sub} ./ompi/contrib/vt/vt/extlib/otf/config/
+%endif
+
+# %%configure macro would change --prefix
 ./configure --prefix=%{_libdir}/%{name} \
 %ifarch armv5tel
 	--build=armv5tel-redhat-linux-gnueabi \
@@ -140,6 +162,9 @@ rm -r opal/libltdl
 %ifnarch %{sparc}
 	--with-valgrind \
 	--enable-memchecker \
+%endif
+%ifarch aarch64
+	--enable-builtin-atomics \
 %endif
 	--with-esmtp \
 	--with-hwloc=/usr \
@@ -244,6 +269,14 @@ make check
 %{_sysconfdir}/rpm/macros.%{namearch}
 
 %changelog
+* Fri Sep 12 2014 Dan Horák <dhorak@redhat.com> - 1.6.4-5
+- add support for aarch64 (backport by Marcin Juszkiewicz)
+- Resolves: #1132244
+
+* Tue Sep 9 2014 Dan Horák <dhorak@redhat.com> - 1.6.4-4
+- add support for ppc64le
+- Resolves: #1125635
+
 * Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.6.4-3
 - Mass rebuild 2013-12-27
 
