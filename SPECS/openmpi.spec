@@ -40,6 +40,10 @@ Source3:		macros.openmpi
 Patch0:			openmpi-2.1.1-disable-fifo-test.patch
 Patch1:			fix-optimization-flags.patch
 
+Patch9997:		0021-btl-vader-ensure-that-the-send-tag-is-always-written.patch
+Patch9998:		0038-btl-vader-ensure-the-fast-box-tag-is-always-read-fir.patch
+Patch9999:		0040-btl-vader-fix-race-condition-in-writing-header.patch
+
 BuildRequires:		gcc-gfortran
 %ifnarch s390 s390x
 BuildRequires:		valgrind-devel
@@ -140,6 +144,11 @@ OpenMPI support for Python 3.
 %patch0 -p1
 %endif
 %patch1 -p1
+%ifarch %{arm}
+%patch9997 -p1
+%patch9998 -p1
+%patch9999 -p1
+%endif
 
 %build
 %set_build_flags
@@ -292,6 +301,9 @@ make check
 
 
 %changelog
+* Tue Jun 04 2019 Pablo Greco <pgreco@centosproject.org> 3.1.2-5
+- Fix problems with fttw in armhfp
+
 * Tue Sep 25 2018 Jarod Wilson <jarod@redhat.com> - 3.1.2-5
 - Update BR: opensm-devel min version and rebuild against opensm 3.3.21
 - Resolves: rhbz#1630653
