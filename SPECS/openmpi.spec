@@ -21,35 +21,28 @@
 %global macrosdir %(d=%{_rpmconfigdir}/macros.d; [ -d $d ] || d=%{_sysconfdir}/rpm; echo $d)
 
 Name:			openmpi%{?_cc_name_suffix}
-Version:		3.1.2
-Release:		5%{?dist}
+Version:		4.0.1
+Release:		3%{?dist}
 Summary:		Open Message Passing Interface
 Group:			Development/Libraries
 License:		BSD and MIT and Romio
 URL:			http://www.open-mpi.org/
 
 # We can't use %%{name} here because of _cc_name_suffix
-Source0:		https://www.open-mpi.org/software/ompi/v3.1/downloads/openmpi-%{version}.tar.bz2
+Source0:		https://www.open-mpi.org/software/ompi/v4.0/downloads/openmpi-%{version}.tar.bz2
 Source1:		openmpi.module.in
 Source2:		openmpi.pth.py3
 Source3:		macros.openmpi
 
-# Only for ppc64le
-# https://github.com/open-mpi/ompi/issues/2526
-# https://github.com/open-mpi/ompi/issues/2966
-Patch0:			openmpi-2.1.1-disable-fifo-test.patch
-Patch1:			fix-optimization-flags.patch
-
-Patch9997:		0021-btl-vader-ensure-that-the-send-tag-is-always-written.patch
-Patch9998:		0038-btl-vader-ensure-the-fast-box-tag-is-always-read-fir.patch
-Patch9999:		0040-btl-vader-fix-race-condition-in-writing-header.patch
-
-BuildRequires:		gcc-gfortran
+BuildRequires:		gcc-gfortran, gcc-c++
 %ifnarch s390 s390x
 BuildRequires:		valgrind-devel
 %endif
+%ifnarch s390 s390x i686
+BuildRequires:		ucx-devel
+%endif
 %ifnarch s390 s390x %{arm}
-BuildRequires:		libibverbs-devel >= 1.1.3, opensm-devel >= 3.3.21
+BuildRequires:		libibverbs-devel >= 1.1.3, opensm-devel >= 3.3.22
 BuildRequires:		librdmacm-devel rdma-core-devel
 %endif
 # Doesn't compile:
@@ -140,15 +133,6 @@ OpenMPI support for Python 3.
 
 %prep
 %setup -q -n openmpi-%{version}
-%ifarch ppc64le
-%patch0 -p1
-%endif
-%patch1 -p1
-%ifarch %{arm}
-%patch9997 -p1
-%patch9998 -p1
-%patch9999 -p1
-%endif
 
 %build
 %set_build_flags
@@ -169,6 +153,10 @@ OpenMPI support for Python 3.
 %ifnarch s390 s390x
 	--with-valgrind \
 	--enable-memchecker \
+%endif
+%ifnarch s390 s390x i686
+	--with-ucx \
+	--with-ucx-libdir=%{_libdir} \
 %endif
 	--with-hwloc=external \
 	--with-pmix=external \
@@ -247,9 +235,10 @@ make check
 %{_libdir}/%{name}/bin/mpi[er]*
 %{_libdir}/%{name}/bin/ompi*
 %{_libdir}/%{name}/bin/orte[-dr_]*
+%ifnarch s390 s390x i686
 %{_libdir}/%{name}/bin/osh*
 %{_libdir}/%{name}/bin/shmem*
-%{_libdir}/%{name}/bin/prun
+%endif
 %{_libdir}/%{name}/lib/*.so.*
 %{_mandir}/%{namearch}/man1/*
 %{_mandir}/%{namearch}/man7/*
@@ -263,13 +252,12 @@ make check
 %{_libdir}/%{name}/share/openmpi/mca-btl-openib-device-params.ini
 %endif
 
+
 %files devel
 %dir %{_includedir}/%{namearch}
 %{_libdir}/%{name}/bin/mpi[cCf]*
 %{_libdir}/%{name}/bin/opal_*
 %{_libdir}/%{name}/bin/orte[cCf]*
-%{_libdir}/%{name}/bin/osh[cf]*
-%{_libdir}/%{name}/bin/shmem[cf]*
 %{_includedir}/%{namearch}/*
 %{_fmoddir}/%{name}/
 %{_libdir}/%{name}/lib/*.so
@@ -277,8 +265,6 @@ make check
 %{_libdir}/%{name}/lib/pkgconfig/
 %{_libdir}/pkgconfig/*.pc
 %{_mandir}/%{namearch}/man1/mpi[cCf]*
-%{_mandir}/%{namearch}/man1/osh[cCf]*
-%{_mandir}/%{namearch}/man1/shmem[cCf]*
 %{_mandir}/%{namearch}/man1/opal_*
 %{_mandir}/%{namearch}/man3/*
 %{_libdir}/%{name}/share/openmpi/openmpi-valgrind.supp
@@ -301,8 +287,17 @@ make check
 
 
 %changelog
-* Tue Jun 04 2019 Pablo Greco <pgreco@centosproject.org> 3.1.2-5
-- Fix problems with fttw in armhfp
+* Thu Aug 01 2019 Jarod Wilson <jarod@redhat.com> - 4.0.1-3
+- Actually enable UCX support
+- Resolves: rhbz#1642942
+
+* Wed Jun 19 2019 Jarod Wilson <jarod@redhat.com> - 4.0.1-2
+- Bump and rebuild for newer opensm
+- Resolves: rhbz#1717289
+
+* Mon Apr 29 2019 Jarod Wilson <jarod@redhat.com> - 4.0.1-1
+- Update to upstream v4.0.1 release
+- Resolves: rhbz#1660623
 
 * Tue Sep 25 2018 Jarod Wilson <jarod@redhat.com> - 3.1.2-5
 - Update BR: opensm-devel min version and rebuild against opensm 3.3.21
