@@ -38,7 +38,7 @@ BuildRequires:		gcc-gfortran, gcc-c++
 %ifnarch s390 s390x
 BuildRequires:		valgrind-devel
 %endif
-%ifnarch s390 s390x i686
+%ifnarch s390 s390x i686 %{arm}
 BuildRequires:		ucx-devel
 %endif
 %ifnarch s390 s390x %{arm}
