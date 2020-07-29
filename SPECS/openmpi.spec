@@ -22,7 +22,7 @@
 
 Name:			openmpi%{?_cc_name_suffix}
 Version:		4.0.3
-Release:		1%{?dist}
+Release:		3%{?dist}
 Summary:		Open Message Passing Interface
 Group:			Development/Libraries
 License:		BSD and MIT and Romio
@@ -287,6 +287,10 @@ make check
 
 
 %changelog
+* Tue Jul 28 2020 Honggang Li <honli@redhat.com> - 4.0.3-3
+- Fix module load overwrites system MANPATH
+- Resolves: rhbz#1858519
+
 * Tue May 12 2020 Honggang Li <honli@redhat.com> - 4.0.3-1
 - Update to upstream v4.0.3 release
 - Resolves: rhbz#1817834
