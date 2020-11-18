@@ -22,7 +22,7 @@
 
 Name:			openmpi%{?_cc_name_suffix}
 Version:		4.0.5
-Release:		1%{?dist}
+Release:		2%{?dist}
 Summary:		Open Message Passing Interface
 Group:			Development/Libraries
 License:		BSD and MIT and Romio
@@ -287,6 +287,10 @@ make check
 
 
 %changelog
+* Tue Nov 17 2020 Honggang Li <honli@redhat.com> - 4.0.5-2
+- Rebuild against ucx-1.9 and libfabric-1.11.1
+- Resolves: rhbz#1892128
+
 * Mon Oct 12 2020 Honggang Li <honli@redhat.com> - 4.0.5-1
 - Update to upstream v4.0.5 release
 - Build against hwloc-2.2
