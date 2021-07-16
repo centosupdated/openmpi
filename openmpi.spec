@@ -26,12 +26,11 @@
 %endif
 
 # Run autogen - needed for some patches
-# For Patch0
 %bcond_without autogen
 
 Name:           openmpi%{?_cc_name_suffix}
-Version:        4.1.0
-Release:        7%{?dist}
+Version:        4.1.1
+Release:        2%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -42,11 +41,8 @@ Source1:        openmpi.module.in
 Source2:        openmpi.pth.py2
 Source3:        openmpi.pth.py3
 Source4:        macros.openmpi
-
-# Fix AVX library linkage
-Patch0:         https://patch-diff.githubusercontent.com/raw/open-mpi/ompi/pull/8322.patch
-# Fix generalized requests (mpi4py test failure)
-Patch1:         https://patch-diff.githubusercontent.com/raw/open-mpi/ompi/pull/8348.patch
+Patch1:         266189935aef4fce825d0db831b4b53accc62c32.patch
+Patch2:         0001-Revert-ucx-check-supported-transports-and-devices-fo.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  gcc-gfortran
@@ -82,6 +78,9 @@ BuildRequires:  perl-interpreter
 BuildRequires:  perl(Getopt::Long)
 BuildRequires:  pmix-devel
 BuildRequires:  python%{python3_pkgversion}-devel
+%ifarch x86_64
+BuildRequires:  libpsm2-devel
+%endif
 %if %{with ucx}
 BuildRequires:  ucx-devel
 %endif
@@ -91,7 +90,7 @@ BuildRequires:  rpm-mpi-hooks
 %endif
 
 Provides:       mpi
-%if 0%{?rhel}
+%if 0%{?rhel} == 7
 # Need this for /etc/profile.d/modules.sh
 Requires:       environment-modules
 %endif
@@ -169,7 +168,7 @@ OpenMPI support for Python 3.
 
 
 %prep
-%autosetup -p1
+%autosetup -p1 -n %{name}-%{version}
 %if %{with autogen}
 ./autogen.pl --force
 %endif
@@ -358,6 +357,13 @@ make check
 
 
 %changelog
+* Thu Jul 15 2021 Honggang Li <honli@redhat.com> - 4.1.1-2
+- Update to 4.1.1
+- Enable psm2 support
+- fbtl-posix: link to common_ompio
+- Revert upstream commit c36d7459b6331c4d
+- Resolve: rhbz#1869443
+
 * Fri Apr 16 2021 Mohan Boddu <mboddu@redhat.com> - 4.1.0-7
 - Rebuilt for RHEL 9 BETA on Apr 15th 2021. Related: rhbz#1947937
 
