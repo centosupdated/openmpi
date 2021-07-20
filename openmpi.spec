@@ -30,7 +30,7 @@
 
 Name:           openmpi%{?_cc_name_suffix}
 Version:        4.1.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -357,6 +357,10 @@ make check
 
 
 %changelog
+* Tue Jul 20 2021 Honggang Li <honli@redhat.com> - 4.1.1-3
+- Enable gating test
+- Related: rhbz#1869443
+
 * Thu Jul 15 2021 Honggang Li <honli@redhat.com> - 4.1.1-2
 - Update to 4.1.1
 - Enable psm2 support
