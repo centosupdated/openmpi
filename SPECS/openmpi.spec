@@ -26,11 +26,11 @@
 %endif
 
 # Run autogen - needed for some patches
-%bcond_with autogen
+%bcond_without autogen
 
 Name:           openmpi%{?_cc_name_suffix}
 Version:        4.1.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -41,6 +41,8 @@ Source1:        openmpi.module.in
 Source2:        openmpi.pth.py2
 Source3:        openmpi.pth.py3
 Source4:        macros.openmpi
+Patch1:         266189935aef4fce825d0db831b4b53accc62c32.patch
+Patch2:         0001-Revert-ucx-check-supported-transports-and-devices-fo.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  gcc-gfortran
@@ -88,7 +90,7 @@ BuildRequires:  rpm-mpi-hooks
 %endif
 
 Provides:       mpi
-%if 0%{?rhel}
+%if 0%{?rhel} == 7
 # Need this for /etc/profile.d/modules.sh
 Requires:       environment-modules
 %endif
@@ -355,6 +357,12 @@ make check
 
 
 %changelog
+* Wed Jul 21 2021 Honggang Li <honli@redhat.com> - 4.1.1-2
+- fbtl-posix: link to common_ompio
+- Require environment(modules)
+- Revert upstream commit c36d7459b6331c4da82
+- Resolves: rhbz#1974780, rhbz#1971771
+
 * Wed Jun 09 2021 Honggang Li <honli@redhat.com> - 4.1.1-1
 - Update to upstream v4.1.1 release
 - Sync with Fedora build
