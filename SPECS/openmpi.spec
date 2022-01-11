@@ -26,11 +26,11 @@
 %endif
 
 # Run autogen - needed for some patches
-%bcond_without autogen
+%bcond_with autogen
 
 Name:           openmpi%{?_cc_name_suffix}
-Version:        4.1.1
-Release:        4%{?dist}
+Version:        4.1.2
+Release:        1%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -41,8 +41,6 @@ Source1:        openmpi.module.in
 Source2:        openmpi.pth.py2
 Source3:        openmpi.pth.py3
 Source4:        macros.openmpi
-Patch1:         266189935aef4fce825d0db831b4b53accc62c32.patch
-Patch2:         0001-Revert-ucx-check-supported-transports-and-devices-fo.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  gcc-gfortran
@@ -357,6 +355,10 @@ make check
 
 
 %changelog
+* Sat Nov 27 2021 Honggang Li <honli@redhat.com> -4.1.2-1
+- Update to 4.1.2
+- Resolve: rhbz#2015396
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 4.1.1-4
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
