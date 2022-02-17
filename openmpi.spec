@@ -29,8 +29,9 @@
 %bcond_without autogen
 
 Name:           openmpi%{?_cc_name_suffix}
+Epoch:          1
 Version:        4.1.1
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -114,7 +115,7 @@ researchers. For more information, see http://www.open-mpi.org/ .
 
 %package devel
 Summary:	Development files for openmpi
-Requires:	%{name} = %{version}-%{release}, gcc-gfortran
+Requires:	%{name} = %{epoch}:%{version}-%{release}, gcc-gfortran
 Provides:	mpi-devel
 %if !0%{?el7}
 Requires:	rpm-mpi-hooks
@@ -129,7 +130,7 @@ Contains development headers and libraries for openmpi.
 
 %package java
 Summary:        Java library
-Requires:       %{name} = %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
 Requires:       java-headless
 
 %description java
@@ -137,7 +138,7 @@ Java library.
 
 %package java-devel
 Summary:        Java development files for openmpi
-Requires:       %{name}-java = %{version}-%{release}
+Requires:       %{name}-java = %{epoch}:%{version}-%{release}
 Requires:       java-devel
 
 %description java-devel
@@ -151,7 +152,7 @@ Contains development wrapper for compiling Java with openmpi.
 %package -n python2-openmpi
 Summary:        OpenMPI support for Python 2
 BuildRequires:  python2-devel
-Requires:       %{name} = %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
 Requires:       python(abi) = %{python2_version}
 
 %description -n python2-openmpi
@@ -160,7 +161,7 @@ OpenMPI support for Python 2.
 
 %package -n python%{python3_pkgversion}-openmpi
 Summary:        OpenMPI support for Python 3
-Requires:       %{name} = %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
 Requires:       python(abi) = %{python3_version}
 
 %description -n python%{python3_pkgversion}-openmpi
@@ -357,6 +358,11 @@ make check
 
 
 %changelog
+* Thu Feb 17 2022 Honggang Li <honli@redhat.com> - 4.1.1-5
+- Revert v4.1.2
+- Add Epoch tag
+- Resolves: rhbz#2055184
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 4.1.1-4
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
