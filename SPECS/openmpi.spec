@@ -26,14 +26,16 @@
 %endif
 
 # Run autogen - needed for some patches
-%bcond_with autogen
+%bcond_without autogen
 
 Name:           openmpi%{?_cc_name_suffix}
-Version:        4.1.2
-Release:        1%{?dist}
+Version:        4.1.1
+Release:        3%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
+
+Epoch:          1
 
 # We can't use %%{name} here because of _cc_name_suffix
 Source0:        https://www.open-mpi.org/software/ompi/v4.1/downloads/openmpi-%{version}.tar.bz2
@@ -41,6 +43,8 @@ Source1:        openmpi.module.in
 Source2:        openmpi.pth.py2
 Source3:        openmpi.pth.py3
 Source4:        macros.openmpi
+Patch1:         266189935aef4fce825d0db831b4b53accc62c32.patch
+Patch2:         0001-Revert-ucx-check-supported-transports-and-devices-fo.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  gcc-gfortran
@@ -112,7 +116,7 @@ researchers. For more information, see http://www.open-mpi.org/ .
 
 %package devel
 Summary:	Development files for openmpi
-Requires:	%{name} = %{version}-%{release}, gcc-gfortran
+Requires:	%{name} = %{epoch}:%{version}-%{release}, gcc-gfortran
 Provides:	mpi-devel
 %if !0%{?el7}
 Requires:	rpm-mpi-hooks
@@ -127,7 +131,7 @@ Contains development headers and libraries for openmpi.
 
 %package java
 Summary:        Java library
-Requires:       %{name} = %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
 Requires:       java-headless
 
 %description java
@@ -135,7 +139,7 @@ Java library.
 
 %package java-devel
 Summary:        Java development files for openmpi
-Requires:       %{name}-java = %{version}-%{release}
+Requires:       %{name}-java = %{epoch}:%{version}-%{release}
 Requires:       java-devel
 
 %description java-devel
@@ -149,7 +153,7 @@ Contains development wrapper for compiling Java with openmpi.
 %package -n python2-openmpi
 Summary:        OpenMPI support for Python 2
 BuildRequires:  python2-devel
-Requires:       %{name} = %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
 Requires:       python(abi) = %{python2_version}
 
 %description -n python2-openmpi
@@ -158,7 +162,7 @@ OpenMPI support for Python 2.
 
 %package -n python%{python3_pkgversion}-openmpi
 Summary:        OpenMPI support for Python 3
-Requires:       %{name} = %{version}-%{release}
+Requires:       %{name} = %{epoch}:%{version}-%{release}
 Requires:       python(abi) = %{python3_version}
 
 %description -n python%{python3_pkgversion}-openmpi
@@ -355,9 +359,10 @@ make check
 
 
 %changelog
-* Thu Dec 09 2021 Honggang Li <honli@redhat.com> - 4.1.2-1
-- Update to upstream v4.1.2 release
-- Resolves: rhbz#1982101
+* Wed Feb 16 2022 Honggang Li <honli@redhat.com> - 4.1.1-3
+- Revert upstream v4.1.2
+- Add Epoch tag
+- Related: rhbz#2055183
 
 * Wed Jul 21 2021 Honggang Li <honli@redhat.com> - 4.1.1-2
 - fbtl-posix: link to common_ompio
