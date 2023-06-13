@@ -30,8 +30,8 @@
 
 Name:           openmpi%{?_cc_name_suffix}
 Epoch:          1
-Version:        4.1.1
-Release:        5%{?dist}
+Version:        4.1.5
+Release:        1%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -42,8 +42,6 @@ Source1:        openmpi.module.in
 Source2:        openmpi.pth.py2
 Source3:        openmpi.pth.py3
 Source4:        macros.openmpi
-Patch1:         266189935aef4fce825d0db831b4b53accc62c32.patch
-Patch2:         0001-Revert-ucx-check-supported-transports-and-devices-fo.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  gcc-gfortran
@@ -358,6 +356,10 @@ make check
 
 
 %changelog
+* Tue Jun 13 2023 Kamal Heib <kheib@redhat.com> - 1:4.1.5-1
+- Update to upstream release 4.1.5
+- Resolves: rhbz#2159637
+
 * Thu Feb 17 2022 Honggang Li <honli@redhat.com> - 4.1.1-5
 - Revert v4.1.2
 - Add Epoch tag
