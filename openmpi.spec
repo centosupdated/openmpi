@@ -31,7 +31,7 @@
 Name:           openmpi%{?_cc_name_suffix}
 Epoch:          1
 Version:        4.1.1
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -358,6 +358,11 @@ make check
 
 
 %changelog
+* Thu Jul 20 2023 Kamal Heib <kheib@redhat.com> - 1:4.1.1-6
+- Revert v4.1.5
+- Bump version
+- Resolves: rhbz#2159637, rhbz#2218121, rhbz#2216042
+
 * Thu Feb 17 2022 Honggang Li <honli@redhat.com> - 4.1.1-5
 - Revert v4.1.2
 - Add Epoch tag
