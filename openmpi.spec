@@ -5,6 +5,9 @@
 
 %global macrosdir %(d=%{_rpmconfigdir}/macros.d; [ -d $d ] || d=%{_sysconfdir}/rpm; echo $d)
 
+# guard against unexpected ABI breakage
+%global pmix_version 4.1.3
+
 %if 0%{?fedora} >= 32 || 0%{?rhel} >= 8
 %bcond_with python2
 %else
@@ -30,8 +33,8 @@
 
 Name:           openmpi%{?_cc_name_suffix}
 Epoch:          2
-Version:        4.1.1
-Release:        7%{?dist}
+Version:        4.1.4
+Release:        1.1%{?dist}
 Summary:        Open Message Passing Interface
 License:        BSD and MIT and Romio
 URL:            http://www.open-mpi.org/
@@ -42,8 +45,6 @@ Source1:        openmpi.module.in
 Source2:        openmpi.pth.py2
 Source3:        openmpi.pth.py3
 Source4:        macros.openmpi
-Patch1:         266189935aef4fce825d0db831b4b53accc62c32.patch
-Patch2:         0001-Revert-ucx-check-supported-transports-and-devices-fo.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  gcc-gfortran
@@ -77,7 +78,7 @@ BuildRequires:  papi-devel
 BuildRequires:  perl-generators
 BuildRequires:  perl-interpreter
 BuildRequires:  perl(Getopt::Long)
-BuildRequires:  pmix-devel
+BuildRequires:  pmix-devel = %{pmix_version}
 BuildRequires:  python%{python3_pkgversion}-devel
 %ifarch x86_64
 BuildRequires:  libpsm2-devel
@@ -99,6 +100,7 @@ Requires:       environment(modules)
 # openmpi currently requires ssh to run
 # https://svn.open-mpi.org/trac/ompi/ticket/4228
 Requires:       openssh-clients
+Requires:       pmix = %{pmix_version}
 
 # Private openmpi libraries
 %global __provides_exclude_from %{_libdir}/openmpi/lib/(lib(mca|ompi|open-(pal|rte|trace))|openmpi/).*.so
@@ -358,6 +360,9 @@ make check
 
 
 %changelog
+* Fri Sep 15 2023 Michel Lind <salimma@centosproject.org> - 2:4.1.4-1.1
+- Update to 4.1.4 (matching Fedora 38) for pmix 4.1.3 CVE fix
+
 * Fri Jul 21 2023 Kamal Heib <kheib@redhat.com> - 2:4.1.1-7
 - Increase Epoch tag
 - Resolves: rhbz#2159637, rhbz#2218121, rhbz#2216042
