@@ -119,12 +119,15 @@ researchers. For more information, see http://www.open-mpi.org/ .
 Summary:	Development files for openmpi
 Requires:	%{name} = %{epoch}:%{version}-%{release}, gcc-gfortran
 Provides:	mpi-devel
-%if !0%{?el7}
+%if 0%{?fedora} || 0%{?rhel} >= 9
 Requires:	rpm-mpi-hooks
 # Make sure this package is rebuilt with correct Python version when updating
 # Otherwise mpi.req from rpm-mpi-hooks doesn't work
 # https://bugzilla.redhat.com/show_bug.cgi?id=1705296
 Requires:	(python(abi) = %{python3_version} if python3)
+%endif
+%if 0%{?el8}
+Requires:       python36
 %endif
 
 %description devel
@@ -164,7 +167,11 @@ OpenMPI support for Python 2.
 %package -n python%{python3_pkgversion}-openmpi
 Summary:        OpenMPI support for Python 3
 Requires:       %{name} = %{epoch}:%{version}-%{release}
+%if 0%{?el8}
+Requires:       python36
+%else
 Requires:       python(abi) = %{python3_version}
+%endif
 
 %description -n python%{python3_pkgversion}-openmpi
 OpenMPI support for Python 3.
